@@ -68,6 +68,7 @@ async function createAudioWithAutoTitle(params: {
             description: params.input.description ?? null,
             adLinkUrl: params.input.adLinkUrl ?? null,
             adImageUrl: params.input.adImageUrl || null,
+            seriesId: params.input.seriesId || null,
             fileKey: params.fileMeta.fileKey,
             originalFileName: params.fileMeta.originalFileName,
             mimeType: params.fileMeta.mimeType,
@@ -95,11 +96,27 @@ async function createAudioWithAutoTitle(params: {
   }
 }
 
+// Admin chi duoc xep audio vao seri cua minh
+async function assertCanUseSeries(seriesId: string, accountId: string) {
+  const [series, account] = await Promise.all([
+    prisma.series.findUnique({ where: { id: seriesId } }),
+    prisma.account.findUnique({ where: { id: accountId } }),
+  ]);
+  if (!series) throw ApiError.badRequest("Seri khong ton tai");
+  if (account?.role !== "SUPER_ADMIN" && series.ownerId !== accountId) {
+    throw ApiError.badRequest("Ban khong co quyen voi seri nay");
+  }
+}
+
 export async function createAudio(params: {
   input: CreateAudioInput;
   ownerId: string;
   file: Express.Multer.File;
 }): Promise<AudioResponseDto> {
+  if (params.input.seriesId) {
+    await assertCanUseSeries(params.input.seriesId, params.ownerId);
+  }
+
   const durationSec = await readAudioDurationSec({
     buffer: params.file.buffer,
     mimeType: params.file.mimetype,
@@ -139,6 +156,9 @@ export async function updateAudio(params: {
     throw ApiError.notFound("Audio khong ton tai");
   }
   assertCanModify(audio.ownerId, params.requester);
+  if (params.input.seriesId && params.input.seriesId !== audio.seriesId) {
+    await assertCanUseSeries(params.input.seriesId, params.requester.accountId);
+  }
 
   const updated = await prisma.audio.update({
     where: { id: params.audioId },
@@ -148,6 +168,7 @@ export async function updateAudio(params: {
       adLinkUrl: params.input.adLinkUrl ?? undefined,
       adImageUrl:
         params.input.adImageUrl === "" ? null : params.input.adImageUrl,
+      seriesId: params.input.seriesId === "" ? null : params.input.seriesId,
     },
   });
 

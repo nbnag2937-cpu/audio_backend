@@ -10,6 +10,11 @@ import publicRoutes from "./modules/public/public.routes";
 import unlockRoutes from "./modules/unlock/unlock.routes";
 import ogPreviewRoutes from "./modules/ogPreview/ogPreview.routes";
 import {
+  categoryRoutes,
+  publicCatalogRoutes,
+  seriesRoutes,
+} from "./modules/catalog/catalog.routes";
+import {
   errorMiddleware,
   notFoundMiddleware,
 } from "./middlewares/error.middleware";
@@ -38,6 +43,11 @@ export function createApp(): Express {
 
   // Khong can dang nhap - danh cho USER nghe nhac
   app.use("/api/public", publicRoutes);
+  app.use("/api/public", publicCatalogRoutes);
+
+  // Danh muc va seri truyen
+  app.use("/api/categories", categoryRoutes);
+  app.use("/api/series", seriesRoutes);
 
   // Co che mo khoa nghe nhac bang quang cao trong ngay
   app.use("/api/unlock", unlockRoutes);

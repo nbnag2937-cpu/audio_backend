@@ -26,6 +26,7 @@ export const createAudioSchema = z.object({
   description: z.string().max(2000).optional(),
   adLinkUrl: optionalAdLinkUrl,
   adImageUrl: optionalAdImageUrl,
+  seriesId: z.string().max(191).optional(),
 });
 
 export const updateAudioSchema = z.object({
@@ -33,6 +34,7 @@ export const updateAudioSchema = z.object({
   description: z.string().max(2000).optional(),
   adLinkUrl: optionalAdLinkUrl,
   adImageUrl: optionalAdImageUrl,
+  seriesId: z.string().max(191).optional(),
 });
 
 export type CreateAudioInput = z.infer<typeof createAudioSchema>;

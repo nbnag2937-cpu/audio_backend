@@ -16,4 +16,5 @@ RUN npx prisma generate
 
 EXPOSE 4000
 
-CMD ["npm", "run", "dev"]
+# Tu dong them bang/cot moi truoc khi chay (db push khong xoa du lieu, se tu choi neu co nguy co mat)
+CMD ["sh", "-c", "npx prisma db push --skip-generate; npm run dev"]

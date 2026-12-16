@@ -22,6 +22,7 @@ export interface AudioResponseDto {
   parts: AudioPartDto[];
   adLinkUrl: string;
   adImageUrl: string;
+  seriesId: string;
 }
 
 export interface AudioResponseWithOwnerDto extends AudioResponseDto {
@@ -39,6 +40,7 @@ interface AudioRow {
   status: AudioStatus;
   adLinkUrl: string | null;
   adImageUrl: string | null;
+  seriesId: string | null;
 }
 
 export function mapAudioStatus(status: AudioStatus): AudioStatusDto {
@@ -87,6 +89,7 @@ export function toAudioResponse(
     status: mapAudioStatus(audio.status),
     adLinkUrl: audio.adLinkUrl ?? env.adLinkUrl,
     adImageUrl: audio.adImageUrl ?? "",
+    seriesId: audio.seriesId ?? "",
     parts: buildAudioParts({
       audioId: audio.id,
       title: audio.title,

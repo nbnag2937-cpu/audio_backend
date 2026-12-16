@@ -6,6 +6,7 @@ import { requireAuth, requireRole } from "../../middlewares/auth.middleware";
 import { validateBody } from "../../middlewares/validate.middleware";
 import { ApiError } from "../../utils/ApiError";
 import { asyncHandler } from "../../utils/asyncHandler";
+import { fillAdDefaults } from "../adDefault/adDefault";
 import { toAudioResponse } from "../audio/audio.mapper";
 
 const categorySchema = z.object({ name: z.string().trim().min(1).max(100) });
@@ -84,7 +85,7 @@ publicCatalogRoutes.get(
         id: s.id,
         name: s.name,
         category: { id: s.category.id, name: s.category.name },
-        audios: s.audios.map((a) => toAudioResponse(a)),
+        audios: (await fillAdDefaults(s.audios)).map((a) => toAudioResponse(a)),
       },
     });
   }),

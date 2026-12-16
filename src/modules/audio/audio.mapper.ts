@@ -1,5 +1,4 @@
 import { AudioStatus } from "@prisma/client";
-import { env } from "../../config/env";
 export interface AudioPartDto {
   id: string;
   partNumber: number;
@@ -87,7 +86,7 @@ export function toAudioResponse(
     currentListeners,
     createdAt: audio.createdAt,
     status: mapAudioStatus(audio.status),
-    adLinkUrl: audio.adLinkUrl ?? env.adLinkUrl,
+    adLinkUrl: audio.adLinkUrl ?? "",
     adImageUrl: audio.adImageUrl ?? "",
     seriesId: audio.seriesId ?? "",
     parts: buildAudioParts({

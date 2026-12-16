@@ -14,6 +14,7 @@ import {
   publicCatalogRoutes,
   seriesRoutes,
 } from "./modules/catalog/catalog.routes";
+import { adDefaultRoutes } from "./modules/adDefault/adDefault";
 import {
   errorMiddleware,
   notFoundMiddleware,
@@ -48,6 +49,7 @@ export function createApp(): Express {
   // Danh muc va seri truyen
   app.use("/api/categories", categoryRoutes);
   app.use("/api/series", seriesRoutes);
+  app.use("/api/ad-default", adDefaultRoutes);
 
   // Co che mo khoa nghe nhac bang quang cao trong ngay
   app.use("/api/unlock", unlockRoutes);

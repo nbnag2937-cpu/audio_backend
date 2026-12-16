@@ -2,6 +2,7 @@ import { AudioStatus, ListenEventType } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { ApiError } from "../../utils/ApiError";
 import { getAudioPlaybackUrl } from "../storage/storage.service";
+import { fillAdDefaults } from "../adDefault/adDefault";
 import { isUnlockedToday } from "../unlock/unlock.service";
 import { AudioResponseDto, toAudioResponse } from "../audio/audio.mapper";
 import { getPeriodStartDate, RankingPeriod } from "../../utils/date";
@@ -47,7 +48,7 @@ export async function listPublicAudios(params: {
   const listenersMap = await getCurrentListenersMap(audios.map((a) => a.id));
 
   return {
-    items: audios.map((audio) =>
+    items: (await fillAdDefaults(audios)).map((audio) =>
       toAudioResponse(audio, undefined, listenersMap.get(audio.id) ?? 0),
     ),
     total,
@@ -64,7 +65,8 @@ export async function getPublicAudioDetail(
     throw ApiError.notFound("Audio khong ton tai");
   }
   const listenersMap = await getCurrentListenersMap([audioId]);
-  return toAudioResponse(audio, undefined, listenersMap.get(audioId) ?? 0);
+  const [filled] = await fillAdDefaults([audio]);
+  return toAudioResponse(filled, undefined, listenersMap.get(audioId) ?? 0);
 }
 
 export async function getStreamUrl(
@@ -97,7 +99,8 @@ export async function getStreamUrl(
     heartbeatListening(audioId, deviceId),
   ]);
 
-  return toAudioResponse(updated, playbackUrl, 1);
+  const [filled] = await fillAdDefaults([updated]);
+  return toAudioResponse(filled, playbackUrl, 1);
 }
 
 export async function markAudioCompleted(audioId: string) {
@@ -147,7 +150,8 @@ export async function listRankedAudios(params: {
   const audios = await prisma.audio.findMany({
     where: { id: { in: audioIds }, status: AudioStatus.READY },
   });
-  const audioById = new Map(audios.map((audio) => [audio.id, audio]));
+  const filled = await fillAdDefaults(audios);
+  const audioById = new Map(filled.map((audio) => [audio.id, audio]));
 
   const readyAudioIds = audios.map((a) => a.id);
   const listenersMap = await getCurrentListenersMap(readyAudioIds);

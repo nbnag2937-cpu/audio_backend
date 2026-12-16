@@ -42,6 +42,10 @@ model Account {
   audios Audio[]
   series Series[]
 
+  // Link/anh Shopee dung cho audio khong gan link rieng
+  defaultAdLinkUrl  String? @db.VarChar(500)
+  defaultAdImageUrl String? @db.VarChar(1000)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

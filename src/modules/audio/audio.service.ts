@@ -66,7 +66,7 @@ async function createAudioWithAutoTitle(params: {
           data: {
             title,
             description: params.input.description ?? null,
-            adLinkUrl: params.input.adLinkUrl ?? null,
+            adLinkUrl: params.input.adLinkUrl || null,
             adImageUrl: params.input.adImageUrl || null,
             seriesId: params.input.seriesId || null,
             fileKey: params.fileMeta.fileKey,
@@ -165,7 +165,8 @@ export async function updateAudio(params: {
     data: {
       title: params.input.title ?? undefined,
       description: params.input.description ?? undefined,
-      adLinkUrl: params.input.adLinkUrl ?? undefined,
+      adLinkUrl:
+        params.input.adLinkUrl === "" ? null : params.input.adLinkUrl,
       adImageUrl:
         params.input.adImageUrl === "" ? null : params.input.adImageUrl,
       seriesId: params.input.seriesId === "" ? null : params.input.seriesId,

@@ -6,7 +6,7 @@ const optionalAdLinkUrl = z
   .url("adLinkUrl phai la URL hop le (vd: https://...)")
   .max(500)
   .optional()
-  .or(z.literal("").transform(() => undefined));
+  .or(z.literal("")); // chuoi rong = xoa link rieng
 
 // Chuoi rong = xoa anh
 const optionalAdImageUrl = z

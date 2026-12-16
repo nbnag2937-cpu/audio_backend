@@ -49,6 +49,25 @@ export async function uploadAudioToR2(params: {
   return { fileKey };
 }
 
+export async function uploadAdImageToR2(params: {
+  buffer: Buffer;
+  mimeType: string;
+}): Promise<{ fileName: string }> {
+  const ext = params.mimeType === "image/jpeg" ? "jpg" : params.mimeType.slice(6);
+  const fileName = `${randomUUID()}.${ext}`;
+
+  await r2Client.send(
+    new PutObjectCommand({
+      Bucket: R2_BUCKET,
+      Key: `ad-images/${fileName}`,
+      Body: params.buffer,
+      ContentType: params.mimeType,
+    }),
+  );
+
+  return { fileName };
+}
+
 export async function deleteAudioFromR2(fileKey: string): Promise<void> {
   await r2Client.send(
     new DeleteObjectCommand({

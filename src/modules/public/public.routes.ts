@@ -8,10 +8,27 @@ import {
   stopListenHandler,
   streamAudioHandler,
 } from "./public.controller";
+import { asyncHandler } from "../../utils/asyncHandler";
+import { ApiError } from "../../utils/ApiError";
+import { getAudioPlaybackUrl } from "../storage/storage.service";
 import { validateBody } from "../../middlewares/validate.middleware";
 import { listenSessionBodySchema } from "./public.validation";
 
 const router = Router();
+
+// GET /api/public/ad-image/:name - chuyen huong toi anh luu tren R2
+router.get(
+  "/ad-image/:name",
+  asyncHandler(async (req, res) => {
+    const { name } = req.params;
+    if (!/^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(name)) {
+      throw ApiError.notFound("Anh khong ton tai");
+    }
+    // Web o domain khac nen phai cho phep nhung anh (helmet mac dinh chan)
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    res.redirect(await getAudioPlaybackUrl(`ad-images/${name}`));
+  }),
+);
 
 // Khong yeu cau dang nhap - danh cho role USER
 

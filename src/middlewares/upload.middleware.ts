@@ -28,3 +28,16 @@ export const uploadAudioFile = multer({
     callback(null, true);
   },
 }).single("audioFile");
+
+// Anh san pham trong popup quang cao
+export const uploadAdImageFile = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, callback) => {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
+      callback(ApiError.badRequest("Chi nhan anh JPG, PNG hoac WEBP"));
+      return;
+    }
+    callback(null, true);
+  },
+}).single("image");

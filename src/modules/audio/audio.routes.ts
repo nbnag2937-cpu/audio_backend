@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { Role } from "@prisma/client";
 import { requireAuth, requireRole } from "../../middlewares/auth.middleware";
-import { uploadAudioFile } from "../../middlewares/upload.middleware";
+import { uploadAdImageFile, uploadAudioFile } from "../../middlewares/upload.middleware";
 import { validateBody } from "../../middlewares/validate.middleware";
 import { createAudioSchema, updateAudioSchema } from "./audio.validation";
 import {
@@ -10,6 +10,7 @@ import {
   getAudioDetailHandler,
   listMyAudiosHandler,
   updateAudioHandler,
+  uploadAdImageHandler,
 } from "./audio.controller";
 
 const router = Router();
@@ -25,6 +26,9 @@ router.get("/:id", getAudioDetailHandler);
 
 // POST /api/audios - tao audio moi (multipart/form-data)
 router.post("/", uploadAudioFile, validateBody(createAudioSchema), createAudioHandler);
+
+// POST /api/audios/ad-image - tai anh san pham cho popup
+router.post("/ad-image", uploadAdImageFile, uploadAdImageHandler);
 
 // PUT /api/audios/:id - cap nhat title/description
 router.put("/:id", validateBody(updateAudioSchema), updateAudioHandler);

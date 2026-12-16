@@ -8,6 +8,7 @@ import {
   listMyAudios,
   updateAudio,
 } from "./audio.service";
+import { uploadAdImageToR2 } from "../storage/storage.service";
 
 function getRequester(req: Request) {
   if (!req.account) throw ApiError.unauthorized();
@@ -60,4 +61,17 @@ export const getAudioDetailHandler = asyncHandler(async (req: Request, res: Resp
   const requester = getRequester(req);
   const audio = await getAudioDetailForOwner(req.params.id, requester);
   res.status(200).json({ success: true, data: audio });
+});
+
+// POST /api/audios/ad-image  (multipart/form-data: image)
+export const uploadAdImageHandler = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.file) {
+    throw ApiError.badRequest("Thieu file anh (field name: image)");
+  }
+  const { fileName } = await uploadAdImageToR2({
+    buffer: req.file.buffer,
+    mimeType: req.file.mimetype,
+  });
+  const url = `https://${req.get("host")}/api/public/ad-image/${fileName}`;
+  res.status(201).json({ success: true, data: { url } });
 });

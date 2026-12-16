@@ -1,0 +1,1 @@
+ALTER TABLE `audios` ADD COLUMN `adImageUrl` VARCHAR(1000) NULL;

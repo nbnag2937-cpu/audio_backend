@@ -8,6 +8,14 @@ const optionalAdLinkUrl = z
   .optional()
   .or(z.literal("").transform(() => undefined));
 
+// Chuoi rong = xoa anh
+const optionalAdImageUrl = z
+  .string()
+  .trim()
+  .max(1000)
+  .refine((v) => v === "" || /^https:\/\/\S+$/.test(v), "adImageUrl phai la link https://")
+  .optional();
+
 export const createAudioSchema = z.object({
   title: z
     .string()
@@ -17,12 +25,14 @@ export const createAudioSchema = z.object({
     .or(z.literal("").transform(() => undefined)),
   description: z.string().max(2000).optional(),
   adLinkUrl: optionalAdLinkUrl,
+  adImageUrl: optionalAdImageUrl,
 });
 
 export const updateAudioSchema = z.object({
   title: z.string().min(1).max(255).optional(),
   description: z.string().max(2000).optional(),
   adLinkUrl: optionalAdLinkUrl,
+  adImageUrl: optionalAdImageUrl,
 });
 
 export type CreateAudioInput = z.infer<typeof createAudioSchema>;

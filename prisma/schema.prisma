@@ -64,6 +64,7 @@ model Audio {
   totalListened  Int @default(0)
 
   adLinkUrl String? @db.VarChar(500)
+  adImageUrl String? @db.VarChar(1000)
 
   ownerId String
   owner   Account @relation(fields: [ownerId], references: [id], onDelete: Cascade)

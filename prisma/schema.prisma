@@ -156,6 +156,11 @@ model Comment {
   ipHash     String   @db.VarChar(64)
   createdAt  DateTime @default(now())
 
+  parentId String?
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentReplies")
+
+  @@index([parentId])
   @@index([audioId, createdAt])
   @@index([ipHash, createdAt])
   @@map("comments")

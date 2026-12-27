@@ -20,6 +20,7 @@ const createSchema = z.object({
   content: z.string().trim().min(2, "Bình luận quá ngắn").max(500, "Bình luận tối đa 500 ký tự"),
   // Truong an (honeypot): nguoi that khong dien, bot thuong tu dien
   website: z.string().optional(),
+  parentId: z.string().max(64).optional(),
 });
 
 function hashIp(req: Request): string {
@@ -40,8 +41,8 @@ publicCommentRoutes.get(
     const rows = await prisma.comment.findMany({
       where: { audioId: req.params.id },
       orderBy: { createdAt: "desc" },
-      take: 100,
-      select: { id: true, authorName: true, content: true, createdAt: true },
+      take: 300,
+      select: { id: true, authorName: true, content: true, createdAt: true, parentId: true },
     });
     res.json({ success: true, data: rows });
   }),
@@ -51,7 +52,7 @@ publicCommentRoutes.post(
   "/audios/:id/comments",
   validateBody(createSchema),
   asyncHandler(async (req, res) => {
-    const { name, content, website } = req.body as z.infer<typeof createSchema>;
+    const { name, content, website, parentId } = req.body as z.infer<typeof createSchema>;
 
     // Bot dien o an -> gia vo thanh cong, khong luu
     if (website) {
@@ -65,6 +66,19 @@ publicCommentRoutes.post(
     });
     if (!audio || audio.status !== AudioStatus.READY) {
       throw ApiError.notFound("Audio khong ton tai");
+    }
+
+    // Tra loi: chi 1 cap, tra loi mot reply thi gan vao binh luan goc
+    let rootParentId: string | null = null;
+    if (parentId) {
+      const parent = await prisma.comment.findUnique({
+        where: { id: parentId },
+        select: { id: true, audioId: true, parentId: true },
+      });
+      if (!parent || parent.audioId !== audio.id) {
+        throw ApiError.notFound("Bình luận cần trả lời không tồn tại");
+      }
+      rootParentId = parent.parentId ?? parent.id;
     }
 
     const ipHash = hashIp(req);
@@ -106,8 +120,8 @@ publicCommentRoutes.post(
     }
 
     const created = await prisma.comment.create({
-      data: { audioId: audio.id, authorName: name, content, ipHash },
-      select: { id: true, authorName: true, content: true, createdAt: true },
+      data: { audioId: audio.id, authorName: name, content, ipHash, parentId: rootParentId },
+      select: { id: true, authorName: true, content: true, createdAt: true, parentId: true },
     });
     res.status(201).json({ success: true, data: created });
   }),
@@ -136,6 +150,7 @@ commentRoutes.get(
       audioTitle: c.audio.title,
       // ma rut gon de admin nhan ra cung 1 nguoi, khong lo IP that
       commenterId: c.ipHash.slice(0, 8),
+      isReply: c.parentId !== null,
     }));
     res.json({ success: true, data });
   }),

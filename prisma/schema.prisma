@@ -41,6 +41,7 @@ model Account {
 
   audios Audio[]
   series Series[]
+  commentBans CommentBan[]
 
   // Link/anh Shopee dung cho audio khong gan link rieng
   defaultAdLinkUrl  String? @db.VarChar(500)
@@ -78,6 +79,7 @@ model Audio {
   owner   Account @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   listenEvents ListenEvent[]
+  comments     Comment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -143,4 +145,29 @@ model ListenSession {
   @@unique([audioId, deviceId])
   @@index([lastHeartbeatAt])
   @@map("listen_sessions")
+}
+
+model Comment {
+  id         String   @id @default(uuid())
+  audioId    String
+  audio      Audio    @relation(fields: [audioId], references: [id], onDelete: Cascade)
+  authorName String   @db.VarChar(50)
+  content    String   @db.VarChar(1000)
+  ipHash     String   @db.VarChar(64)
+  createdAt  DateTime @default(now())
+
+  @@index([audioId, createdAt])
+  @@index([ipHash, createdAt])
+  @@map("comments")
+}
+
+model CommentBan {
+  id        String   @id @default(uuid())
+  ownerId   String
+  owner     Account  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ipHash    String   @db.VarChar(64)
+  createdAt DateTime @default(now())
+
+  @@unique([ownerId, ipHash])
+  @@map("comment_bans")
 }

@@ -14,6 +14,7 @@ import {
   publicCatalogRoutes,
   seriesRoutes,
 } from "./modules/catalog/catalog.routes";
+import { commentRoutes, publicCommentRoutes } from "./modules/comment/comment.routes";
 import { adDefaultRoutes } from "./modules/adDefault/adDefault";
 import {
   errorMiddleware,
@@ -23,6 +24,9 @@ import { env } from "./config/env";
 
 export function createApp(): Express {
   const app = express();
+
+  // Dung sau proxy Railway: lay dung IP nguoi dung (chong spam binh luan)
+  app.set("trust proxy", 1);
 
   app.use(helmet());
   app.use(cors());
@@ -45,6 +49,8 @@ export function createApp(): Express {
   // Khong can dang nhap - danh cho USER nghe nhac
   app.use("/api/public", publicRoutes);
   app.use("/api/public", publicCatalogRoutes);
+  app.use("/api/public", publicCommentRoutes);
+  app.use("/api/comments", commentRoutes);
 
   // Danh muc va seri truyen
   app.use("/api/categories", categoryRoutes);

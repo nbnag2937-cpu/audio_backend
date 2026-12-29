@@ -8,6 +8,7 @@ import { ApiError } from "../../utils/ApiError";
 import { asyncHandler } from "../../utils/asyncHandler";
 import { fillAdDefaults } from "../adDefault/adDefault";
 import { toAudioResponse } from "../audio/audio.mapper";
+import { getCurrentListenersMap } from "../audio/listenSession.service";
 
 const categorySchema = z.object({ name: z.string().trim().min(1).max(100) });
 const seriesSchema = z.object({
@@ -79,13 +80,16 @@ publicCatalogRoutes.get(
       },
     });
     if (!s) throw ApiError.notFound("Seri khong ton tai");
+    const listeners = await getCurrentListenersMap(s.audios.map((a) => a.id));
     res.json({
       success: true,
       data: {
         id: s.id,
         name: s.name,
         category: { id: s.category.id, name: s.category.name },
-        audios: (await fillAdDefaults(s.audios)).map((a) => toAudioResponse(a)),
+        audios: (await fillAdDefaults(s.audios)).map((a) =>
+          toAudioResponse(a, undefined, listeners.get(a.id) ?? 0),
+        ),
       },
     });
   }),

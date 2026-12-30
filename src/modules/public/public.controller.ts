@@ -5,6 +5,7 @@ import {
   getPublicAudioDetail,
   getStreamUrl,
   listPublicAudios,
+  listListeningNow,
   listRankedAudios,
   markAudioCompleted,
 } from "./public.service";
@@ -94,5 +95,14 @@ export const listRankedAudiosHandler = asyncHandler(
 
     const result = await listRankedAudios(parsed.data);
     res.status(200).json({ success: true, data: result });
+  },
+);
+
+// GET /api/public/audios/listening-now?limit=4 - "dang nghe nhieu" thoi gian thuc
+export const listListeningNowHandler = asyncHandler(
+  async (req: Request, res: Response) => {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 4, 1), 20);
+    const data = await listListeningNow(limit);
+    res.status(200).json({ success: true, data });
   },
 );

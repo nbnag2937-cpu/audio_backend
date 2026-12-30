@@ -4,6 +4,7 @@ import {
   getPublicAudioDetailHandler,
   heartbeatListenHandler,
   listPublicAudiosHandler,
+  listListeningNowHandler,
   listRankedAudiosHandler,
   stopListenHandler,
   streamAudioHandler,
@@ -34,6 +35,9 @@ router.get(
 
 // GET /api/public/audios/ranking - "dang nghe nhieu" / "top luot nghe", loc theo hom nay/thang/nam
 router.get("/audios/ranking", listRankedAudiosHandler);
+
+// GET /api/public/audios/listening-now - xep theo so nguoi dang nghe ngay luc nay
+router.get("/audios/listening-now", listListeningNowHandler);
 
 // GET /api/public/audios - toan bo audio + tim kiem + phan trang + sort (newest/updated)
 router.get("/audios", listPublicAudiosHandler);

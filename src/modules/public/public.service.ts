@@ -166,3 +166,45 @@ export async function listRankedAudios(params: {
       };
     });
 }
+
+// "Dang nghe nhieu" thoi gian thuc: xep theo so nguoi dang nghe NGAY LUC NAY,
+// bang nhau thi theo tong luot nghe. Thieu thi bo sung audio nghe nhieu nhat.
+export async function listListeningNow(limit: number): Promise<AudioResponseDto[]> {
+  await getCurrentListenersMap([]); // don session het han
+
+  const live = await prisma.listenSession.groupBy({
+    by: ["audioId"],
+    _count: { audioId: true },
+    orderBy: { _count: { audioId: "desc" } },
+    take: limit * 3,
+  });
+  const liveIds = live.map((g) => g.audioId);
+
+  const liveAudios = liveIds.length
+    ? await prisma.audio.findMany({
+        where: { id: { in: liveIds }, status: AudioStatus.READY },
+      })
+    : [];
+  const usedIds = liveAudios.map((a) => a.id);
+
+  const fillers =
+    liveAudios.length < limit
+      ? await prisma.audio.findMany({
+          where: { status: AudioStatus.READY, id: { notIn: usedIds } },
+          orderBy: { totalListening: "desc" },
+          take: limit - liveAudios.length,
+        })
+      : [];
+
+  const all = await fillAdDefaults([...liveAudios, ...fillers]);
+  const counts = new Map(live.map((g) => [g.audioId, g._count.audioId]));
+
+  return all
+    .map((audio) => toAudioResponse(audio, undefined, counts.get(audio.id) ?? 0))
+    .sort(
+      (a, b) =>
+        b.currentListeners - a.currentListeners ||
+        b.totalListening - a.totalListening,
+    )
+    .slice(0, limit);
+}

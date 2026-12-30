@@ -154,6 +154,7 @@ model Comment {
   authorName String   @db.VarChar(50)
   content    String   @db.VarChar(1000)
   ipHash     String   @db.VarChar(64)
+  isAdmin    Boolean  @default(false)
   createdAt  DateTime @default(now())
 
   parentId String?

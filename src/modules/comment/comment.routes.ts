@@ -42,7 +42,7 @@ publicCommentRoutes.get(
       where: { audioId: req.params.id },
       orderBy: { createdAt: "desc" },
       take: 300,
-      select: { id: true, authorName: true, content: true, createdAt: true, parentId: true },
+      select: { id: true, authorName: true, content: true, createdAt: true, parentId: true, isAdmin: true },
     });
     res.json({ success: true, data: rows });
   }),
@@ -151,6 +151,7 @@ commentRoutes.get(
       // ma rut gon de admin nhan ra cung 1 nguoi, khong lo IP that
       commenterId: c.ipHash.slice(0, 8),
       isReply: c.parentId !== null,
+      isAdmin: c.isAdmin,
     }));
     res.json({ success: true, data });
   }),
@@ -177,11 +178,44 @@ commentRoutes.delete(
   }),
 );
 
+// Admin tra loi: khong gioi han thoi gian/so luong, luon gan nhan Admin
+const adminReplySchema = z.object({
+  content: z.string().trim().min(1, "Nội dung trống").max(1000, "Tối đa 1000 ký tự"),
+});
+
+commentRoutes.post(
+  "/:id/reply",
+  validateBody(adminReplySchema),
+  asyncHandler(async (req, res) => {
+    const target = await loadOwned(req, req.params.id);
+    const account = await prisma.account.findUnique({
+      where: { id: req.account!.accountId },
+      select: { id: true, name: true },
+    });
+    if (!account) throw ApiError.unauthorized();
+
+    const created = await prisma.comment.create({
+      data: {
+        audioId: target.audioId,
+        authorName: account.name.slice(0, 50),
+        content: (req.body as z.infer<typeof adminReplySchema>).content,
+        // khong lien quan IP that: dung ma co dinh theo tai khoan admin
+        ipHash: createHash("sha256").update(`admin|${account.id}`).digest("hex"),
+        isAdmin: true,
+        parentId: target.parentId ?? target.id,
+      },
+      select: { id: true, authorName: true, content: true, createdAt: true, parentId: true, isAdmin: true },
+    });
+    res.status(201).json({ success: true, data: created });
+  }),
+);
+
 // Chan nguoi nay binh luan trong truyen cua chu truyen + xoa binh luan cu cua ho
 commentRoutes.post(
   "/:id/block",
   asyncHandler(async (req, res) => {
     const c = await loadOwned(req, req.params.id);
+    if (c.isAdmin) throw ApiError.badRequest("Khong the chan binh luan cua admin");
     const ownerId = c.audio.ownerId;
     await prisma.commentBan.upsert({
       where: { ownerId_ipHash: { ownerId, ipHash: c.ipHash } },

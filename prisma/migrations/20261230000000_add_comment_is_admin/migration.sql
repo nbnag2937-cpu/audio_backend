@@ -1,0 +1,1 @@
+ALTER TABLE `comments` ADD COLUMN `isAdmin` BOOLEAN NOT NULL DEFAULT false;

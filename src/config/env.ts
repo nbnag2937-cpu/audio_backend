@@ -28,6 +28,9 @@ export const env = {
     publicBaseUrl: process.env.R2_PUBLIC_BASE_URL ?? "",
   },
 
+  // Khoa ky ma phan mem Lixi, dang "<n hex>.<d hex>". Khong bat buoc: thieu thi chi tinh nang ma khoa bao loi
+  lixiSignKey: process.env.LIXI_KY ?? "",
+
   adLinkUrl: process.env.AD_LINK_URL ?? "",
 
   seedSuperAdmin: {

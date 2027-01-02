@@ -177,3 +177,19 @@ model CommentBan {
   @@unique([ownerId, ipHash])
   @@map("comment_bans")
 }
+
+// Ma khoa phan mem Lixi Dubbing Studio. days = 0 la vinh vien, han tinh tu luc nhap ma lan dau
+model LicenseKey {
+  id          String    @id @default(uuid())
+  code        String    @unique @db.VarChar(40)
+  note        String    @default("") @db.VarChar(200)
+  days        Int       @default(0)
+  locked      Boolean   @default(false)
+  machineId   String?   @db.VarChar(64)
+  activatedAt DateTime?
+  expiresAt   DateTime?
+  lastSeenAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@map("license_keys")
+}

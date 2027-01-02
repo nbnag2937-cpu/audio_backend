@@ -15,6 +15,7 @@ import {
   seriesRoutes,
 } from "./modules/catalog/catalog.routes";
 import { commentRoutes, publicCommentRoutes } from "./modules/comment/comment.routes";
+import { licenseCheckRoutes, licenseRoutes } from "./modules/license/license.routes";
 import { adDefaultRoutes } from "./modules/adDefault/adDefault";
 import {
   errorMiddleware,
@@ -56,6 +57,10 @@ export function createApp(): Express {
   app.use("/api/categories", categoryRoutes);
   app.use("/api/series", seriesRoutes);
   app.use("/api/ad-default", adDefaultRoutes);
+
+  // Ma khoa phan mem Lixi: /api/licenses cho SUPER_ADMIN, /v1/kiem-tra cho phan mem goi
+  app.use("/api/licenses", licenseRoutes);
+  app.use("/v1", licenseCheckRoutes);
 
   // Co che mo khoa nghe nhac bang quang cao trong ngay
   app.use("/api/unlock", unlockRoutes);
